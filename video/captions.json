@@ -1,0 +1,22 @@
+{
+ "credit": "Solver, data and method: link in the post",
+ "markers": "Up to 1.2 million",
+ "dam_err": "6",
+ "shallow_mm": 70,
+ "shallow_sub": "30 mm less",
+ "bowl_set": "bowls45",
+ "bowl_metric": "kisses",
+ "depth_grid": "4.5",
+ "grid_caption": "Smaller cells, taller splash. Median of 12 drops: <em>32, 114, 186 mm</em>.",
+ "bowl_sub": "Astra's own test drops. Each bowl gets the same 30 drops.",
+ "bowl_bar_title": "Drops that reached the seat line",
+ "bowl_note": "Astra's 2D result: 53% fewer high splashes.<br><br>In 3D on Astra's own 6 mm grid: 5 of 60 for each bowl.",
+ "bowl_caption": "A gap of 2 drops in 30. <em>p = 0.5</em>.",
+ "depth_title": "Then I lowered the water.",
+ "depth_sub": "Same bowl. Same 12 drops. Only the water level changes.",
+ "depth_bar_title": "Median splash height, from the floor",
+ "depth_note": "The seat line is 197 mm above the floor.<br>The count is the drops that reached it.<br><br>The finest grid agrees: 9 of 12, then 0 of 12.",
+ "depth_caption": "30 mm less water. <em>0 of 12</em> drops reach the line.",
+ "end_big": "The fix is<br><em>3 cm less water.</em>",
+ "end_sub": "Cost: $0. Side effect: you now own a toilet brush.<br><b>Peer review is open.</b>"
+}

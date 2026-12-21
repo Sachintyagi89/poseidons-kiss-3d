@@ -1,0 +1,12 @@
+solve3d
+astra2d_port
+render
+video/clips/
+video/dumps/
+video/frames/
+video/frames_cmp/
+video/frames_astra/
+video/frames_views/
+video/frames_sheet/
+__pycache__/
+.DS_Store

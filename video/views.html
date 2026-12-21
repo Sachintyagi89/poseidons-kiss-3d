@@ -1,0 +1,85 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Astra 2D against Fable 3D: side view and top view</title>
+<style>
+  :root { --bg:#090c12; --ink:#eef2f7; --mute:#8591a3; --line:#1d2634; --astra:#ffb648; --fable:#5fe3a1; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { width:1920px; height:1080px; background:var(--bg); color:var(--ink); overflow:hidden;
+    font-family:-apple-system, "SF Pro Display", "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  .num { font-family:ui-monospace, "SF Mono", Menlo, monospace; font-variant-numeric:tabular-nums; }
+  .half { position:absolute; top:0; bottom:0; width:960px; padding:0 30px; }
+  .half.a { left:0; --c:var(--astra); background:linear-gradient(180deg, rgba(255,182,72,.10), rgba(255,182,72,0) 300px); }
+  .half.f { left:960px; --c:var(--fable); background:linear-gradient(180deg, rgba(95,227,161,.10), rgba(95,227,161,0) 300px); }
+  .half::before { content:""; position:absolute; left:0; right:0; top:0; height:8px; background:var(--c); }
+  .name { margin-top:30px; height:76px; display:flex; align-items:baseline; gap:22px; }
+  .half.f .name { flex-direction:row-reverse; }
+  .name b { font-size:60px; font-weight:800; letter-spacing:-.02em; color:var(--c); }
+  .name span { font-size:34px; font-weight:600; color:var(--ink); padding:2px 14px; border:2px solid var(--c); border-radius:10px; position:relative; top:-8px; }
+  .panel { position:relative; margin-top:10px; width:900px; height:760px; border:3px solid var(--c); border-radius:16px; overflow:hidden; background:var(--bg); }
+  .panel img { display:block; width:900px; height:760px; margin:-3px 0 0 -3px; }
+  .hint { position:absolute; left:0; right:0; bottom:16px; text-align:center; font-size:24px; color:var(--ink); opacity:0; text-shadow:0 2px 8px #000, 0 0 3px #000; }
+  .read { margin-top:14px; display:flex; align-items:baseline; gap:18px; }
+  .read .num { font-size:66px; font-weight:700; line-height:1; }
+  .read span { font-size:24px; color:var(--mute); }
+  .read em { margin-left:auto; font-style:normal; font-size:24px; font-weight:600; color:var(--c); opacity:0; }
+  #mid { position:absolute; left:959px; top:0; bottom:0; width:2px; background:var(--line); }
+  #view { position:absolute; left:50%; top:46px; transform:translateX(-50%); padding:8px 22px; border-radius:999px; background:var(--bg);
+    border:2px solid var(--ink); font-size:24px; font-weight:700; letter-spacing:.16em; }
+  #bar { position:absolute; left:30px; right:30px; bottom:52px; height:6px; border-radius:3px; background:var(--line); }
+  #bar i { position:absolute; left:0; top:0; bottom:0; border-radius:3px; background:var(--ink); }
+  #bar u { position:absolute; top:-9px; width:3px; height:24px; background:var(--astra); }
+  #bar s { position:absolute; top:-40px; transform:translateX(-50%); font-size:20px; font-weight:600; color:var(--astra); text-decoration:none; white-space:nowrap; }
+  #foot { position:absolute; left:30px; right:30px; bottom:14px; display:flex; justify-content:space-between; font-size:17px; color:var(--mute); }
+</style>
+</head>
+<body>
+<div class="half a">
+  <div class="name"><b>GPT-6.3 Astra</b><span>2D model</span></div>
+  <div class="panel"><img id="imgA"><div class="hint" id="hint">A 2D model has no depth. Every slice is the same.</div></div>
+  <div class="read"><b class="num" id="topA"></b><span>highest water so far</span><em id="stop"></em></div>
+</div>
+<div class="half f">
+  <div class="name"><b>Fable 5.2</b><span>3D model</span></div>
+  <div class="panel"><img id="imgF"></div>
+  <div class="read"><b class="num" id="topF"></b><span>highest water so far</span></div>
+</div>
+<div id="mid"></div>
+<div id="view"></div>
+<div id="bar"><i></i><u></u><s>Astra's run ends here</s></div>
+<div id="foot"><span>Astra's recommended bowl. The same object and the same drop on both sides. Left: Astra's solver, rebuilt line by line.</span><span>Model estimates. No physical toilets were tested.</span></div>
+<script src="views.js"></script>
+<script>
+const $ = (s) => document.querySelector(s);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = (t) => { t = clamp(t); return t * t * (3 - 2 * t); };
+const F = VW.frames, N = F.length;   // one half of the film
+window.TOTAL = 2 * N;
+const cache = new Map();
+function setImg(img, s) {
+  if (img.dataset.s === s) return Promise.resolve();
+  img.dataset.s = s;
+  if (!cache.has(s)) cache.set(s, new Promise((ok) => { const im = new Image(); im.onload = () => ok(); im.onerror = () => ok(); im.src = s; }));
+  return cache.get(s).then(() => { img.src = s; return img.decode().catch(() => {}); });
+}
+const src = (clip, i) => `clips/${clip}/f_${String(i + 1).padStart(4, "0")}.jpg`;
+const stopX = 100 * VW.stopFrame / (N - 1);
+$("#bar u").style.left = `calc(${stopX}% - 1px)`; $("#bar s").style.left = stopX + "%";
+window.renderFrame = (f) => {
+  f = Math.min(f, 2 * N - 1);
+  const top = f >= N, k = f % N, r = F[k];
+  $("#view").textContent = top ? "TOP VIEW" : "SIDE VIEW";
+  $("#topA").textContent = r.aTop + " mm"; $("#topF").textContent = r.mTop + " mm";
+  $("#stop").textContent = `${VW.aStopTop} mm when Astra's run ended`;
+  $("#stop").style.opacity = ease((k - VW.stopFrame) / 8);
+  $("#hint").style.opacity = top ? ease(k / 10) : 0;
+  $("#bar i").style.width = 100 * k / (N - 1) + "%";
+  const fade = ease(k / 6);
+  $("#imgA").style.opacity = fade; $("#imgF").style.opacity = fade;
+  return Promise.all([setImg($("#imgA"), src(top ? "v_at" : "v_as", r.a)), setImg($("#imgF"), src(top ? "v_mt" : "v_ms", r.m))]);
+};
+window.renderFrame(0);
+</script>
+</body>
+</html>

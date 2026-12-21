@@ -1,0 +1,125 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>The same drop in the 2D model and the 3D model</title>
+<style>
+  :root { --bg:#090c12; --ink:#eef2f7; --mute:#8591a3; --line:#1d2634; --coral:#ff7062; --teal:#4cc6ee; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { width:1920px; height:1080px; background:var(--bg); color:var(--ink); overflow:hidden;
+    font-family:-apple-system, "SF Pro Display", "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  .num { font-family:ui-monospace, "SF Mono", Menlo, monospace; font-variant-numeric:tabular-nums; }
+  #top { position:absolute; left:48px; right:48px; top:30px; display:flex; justify-content:space-between; align-items:baseline;
+    font-size:22px; letter-spacing:.14em; text-transform:uppercase; color:var(--mute); }
+  #top b { color:var(--ink); font-weight:600; }
+  #clock { letter-spacing:0; text-transform:none; font-size:24px; }
+  #clock b { font-size:30px; }
+  .half { position:absolute; top:78px; width:900px; }
+  .tag { font-size:34px; font-weight:700; letter-spacing:-.01em; }
+  .tag span { color:var(--mute); font-weight:400; }
+  .tag small { display:block; font-size:21px; font-weight:400; color:var(--mute); margin-top:3px; letter-spacing:0; }
+  .panel { position:relative; margin-top:12px; width:900px; height:700px; border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+  .panel img { display:block; width:900px; height:700px; }
+  .cap { position:absolute; left:22px; right:22px; top:18px; padding:16px 20px; border-radius:10px; background:rgba(9,12,18,.86);
+    border:1px solid var(--line); font-size:31px; line-height:1.28; font-weight:500; opacity:0; }
+  .cap b { color:var(--coral); font-weight:700; }
+  .half.r .cap b { color:var(--teal); }
+  .reads { display:flex; margin-top:12px; border-top:1px solid var(--line); }
+  .reads div { flex:1; padding-top:10px; font-size:20px; color:var(--mute); }
+  .reads div .num { display:block; font-size:44px; font-weight:600; color:var(--ink); line-height:1.1; }
+  #foot { position:absolute; left:48px; right:48px; bottom:20px; display:flex; justify-content:space-between; font-size:18px; color:var(--mute); }
+  #title, #end { position:absolute; left:0; right:0; top:170px; height:700px; display:flex; flex-direction:column; justify-content:center;
+    padding:0 150px; background:rgba(9,12,18,.93); opacity:0; }
+  #title { top:330px; height:300px; align-items:center; text-align:center; background:rgba(9,12,18,.9); border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+  #title h1 { font-size:92px; font-weight:700; letter-spacing:-.025em; }
+  #title p { font-size:36px; color:var(--mute); margin-top:14px; }
+  #end h1 { font-size:86px; font-weight:700; letter-spacing:-.025em; margin-bottom:34px; }
+  #end h1 em { font-style:normal; color:var(--coral); }
+  #end p { font-size:42px; line-height:1.3; color:var(--mute); padding:20px 0; border-top:1px solid var(--line); }
+  #end p b { color:var(--ink); font-weight:600; }
+  #end p b.hot { color:var(--coral); }
+  #end small { font-size:24px; color:var(--mute); margin-top:22px; }
+</style>
+</head>
+<body>
+<div id="top"><span><b>Poseidon's Kiss</b> &nbsp;·&nbsp; the same drop in two models</span><span id="clock"></span></div>
+<div class="half l" style="left:48px">
+  <div class="tag">GPT-6.3 Astra <span>· 2D model</span><small>Astra's method, rebuilt line by line. Flat slice, 6 mm cells, object on a fixed path.</small></div>
+  <div class="panel"><img id="imgL"><div class="cap" id="capL"></div></div>
+  <div class="reads"><div><span class="num" id="spL"></span>object speed</div><div><span class="num" id="wlL"></span>water rise at the wall</div><div><span class="num" id="tpL"></span>highest water above the surface</div></div>
+</div>
+<div class="half r" style="left:972px">
+  <div class="tag">Fable 5.2 <span>· 3D model</span><small>Full bowl with the front half cut away. 4.5 mm cells. The water slows the object.</small></div>
+  <div class="panel"><img id="imgR"><div class="cap" id="capR"></div></div>
+  <div class="reads"><div><span class="num" id="spR"></span>object speed</div><div><span class="num" id="wlR"></span>water rise at the wall</div><div><span class="num" id="tpR"></span>highest water above the surface</div></div>
+</div>
+<div id="title"><h1>The same drop in two models</h1><p>The same bowl, the same 48 mm object, the same 230 mm fall.</p></div>
+<div id="end">
+  <h1>The 2D run stops at <em>0.51 s</em>.</h1>
+  <p>In at least <b>105 of 120</b> test drops, the water went higher after that moment.</p>
+  <p>With 1.05 s, the median peak in the standard bowl goes from <b>78&nbsp;mm</b> to <b>138&nbsp;mm</b>.</p>
+  <p>High splashes at 0.51 s: standard bowl <b>16</b>, redesigned bowl <b>6</b>.<br>High splashes at 1.05 s: standard bowl <b class="hot">83</b>, redesigned bowl <b class="hot">93</b>.</p>
+  <small>From the 2D solver, rebuilt line by line. Astra's archive at 0.51 s: 17 and 8. To check: change 340 to 700 in the step loop of solve.cpp.</small>
+</div>
+<div id="foot"><span>Left: the solver of the 2D study, rebuilt line by line and checked against its archive. Dashed line: 97 mm above the water, the study's line for a hit.</span><span>Model estimates. No physical toilets were tested.</span></div>
+<script src="astra.js"></script>
+<script>
+const $ = (s) => document.querySelector(s);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = (t) => { t = clamp(t); return t * t * (3 - 2 * t); };
+const A = AST.astra, M = AST.mine, TAU = AST.tau;
+const f1 = (v) => v.toFixed(1), f0 = (v) => v.toFixed(0);
+// The time line. Each part plays the steps from a to b over n frames. A part with a caption holds one step.
+const at = (s) => ({ a: A[s], m: M[s] });
+const parts = [
+  { n: 60, a: 0, b: 0, title: true },
+  { n: 36, a: 0, b: 144, slow: "6" },
+  { n: 20, a: 144, b: 164, slow: "22" },
+  { n: 80, a: 164, b: 164, L: (d) => `The object follows a fixed path. Under water it still gains speed: <b>${f1(d.a.speed)}&nbsp;m/s</b>.`,
+                          R: (d) => `The water pushes back. The object slows to <b>${f1(d.m.speed)}&nbsp;m/s</b>.` },
+  { n: 64, a: 164, b: 228, slow: "22" },
+  { n: 80, a: 228, b: 228, L: (d) => `The water can only move left or right. It rises <b>${f0(d.a.wall)}&nbsp;mm</b> at the walls.`,
+                          R: (d) => `The water spreads in a ring. At the walls it rises <b>under&nbsp;1&nbsp;mm</b>.` },
+  { n: 64, a: 228, b: 292, slow: "22" },
+  { n: 80, a: 292, b: 292, L: (d) => `The hole is still open, <b>${f0(d.a.gap)}&nbsp;mm</b> wide. There is no jet yet.`,
+                          R: (d) => `The hole closed at 110 ms. A thin jet is <b>${f0(d.m.top)}&nbsp;mm</b> high.` },
+  { n: 47, a: 292, b: 339, slow: "22" },
+  { n: 100, a: 339, b: 339, L: (d) => `The 2D study stops its run here, at 0.51 s. The jet still rises: <b>${f0(d.a.top)}&nbsp;mm</b> so far.`,
+                           R: (d) => `The jet is at its top: <b>${f0(Math.max(...M.map((r) => r.top)))}&nbsp;mm</b>.` },
+  { n: 120, a: 339, b: 699, slow: "7", L: () => `The same 2D code with more time. The jet reaches <b>${f0(Math.max(...A.map((r) => r.top)))}&nbsp;mm</b>.`,
+                                       R: () => `The jet falls back into the bowl.` },
+  { n: 150, a: 699, b: 699, end: true },
+];
+let acc = 0; for (const p of parts) { p.f0 = acc; acc += p.n; }
+window.TOTAL = acc;
+const cache = new Map();
+function setImg(img, s) {
+  if (img.dataset.s === s) return Promise.resolve();
+  img.dataset.s = s;
+  if (!cache.has(s)) cache.set(s, new Promise((ok) => { const im = new Image(); im.onload = () => ok(); im.onerror = () => ok(); im.src = s; }));
+  return cache.get(s).then(() => { img.src = s; return img.decode().catch(() => {}); });
+}
+const src = (clip, s) => `clips/${clip}/f_${String(s + 1).padStart(4, "0")}.jpg`;
+const wall = (v) => (v < 0.5 ? "0 mm" : v < 1 ? "<1 mm" : f0(v) + " mm");
+window.renderFrame = (f) => {
+  f = Math.min(f, acc - 1);
+  const p = parts.find((q) => f < q.f0 + q.n), k = f - p.f0;
+  const s = Math.round(p.a + (p.b - p.a) * (p.n > 1 ? k / (p.n - 1) : 0));
+  const d = at(s), fade = ease(Math.min(k / 8, (p.n - 1 - k) / 8));
+  for (const [side, row] of [["L", d.a], ["R", d.m]]) {
+    $("#sp" + side).textContent = f1(row.speed) + " m/s";
+    $("#wl" + side).textContent = wall(row.wall);
+    $("#tp" + side).textContent = f0(row.top) + " mm";
+    const cap = $("#cap" + side);
+    if (p[side]) { cap.innerHTML = p[side](d); cap.style.opacity = p.b > p.a ? ease(k / 8) : fade; } else cap.style.opacity = 0;
+  }
+  const t = TAU[s];
+  $("#clock").innerHTML = p.title ? "" : p.end ? "" : `<b class="num">${Math.abs(Math.round(t))} ms</b> ${t < 0 ? "before" : "after"} the object reaches the water` + (p.slow ? ` &nbsp;·&nbsp; shown ${p.slow} times slower` : " &nbsp;·&nbsp; paused");
+  $("#title").style.opacity = p.title ? ease((p.n - 1 - k) / 10) : 0;
+  $("#end").style.opacity = p.end ? ease(k / 10) : 0;
+  return Promise.all([setImg($("#imgL"), src("astra", s)), setImg($("#imgR"), src("mine", s))]);
+};
+window.renderFrame(0);
+</script>
+</body>
+</html>

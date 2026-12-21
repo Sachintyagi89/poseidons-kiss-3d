@@ -1,0 +1,142 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Poseidon's Kiss 3D film</title>
+<style>
+  :root { --bg:#090c12; --ink:#eef2f7; --mute:#8591a3; --line:#1d2634; --coral:#ff7062; --teal:#4cc6ee; --card:#0e131c; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { width:1920px; height:1080px; background:var(--bg); color:var(--ink); overflow:hidden;
+    font-family:-apple-system, "SF Pro Display", "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  .num { font-family:ui-monospace, "SF Mono", Menlo, monospace; font-variant-numeric:tabular-nums; }
+  #top { position:absolute; left:64px; right:64px; top:36px; display:flex; justify-content:space-between;
+    font-size:22px; letter-spacing:.14em; text-transform:uppercase; color:var(--mute); }
+  #top b { color:var(--ink); font-weight:600; }
+  #foot { position:absolute; left:64px; right:64px; bottom:28px; display:flex; justify-content:space-between; font-size:20px; color:var(--mute); }
+  .scene { position:absolute; inset:0; opacity:0; }
+  h1 { position:absolute; left:64px; top:92px; font-size:68px; font-weight:700; letter-spacing:-.02em; line-height:1.05; }
+  h2 { position:absolute; left:64px; top:176px; font-size:32px; font-weight:400; color:var(--mute); }
+  .panel { position:absolute; background:var(--bg); border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+  .panel img { display:block; width:100%; height:100%; object-fit:cover; object-position:50% 100%; }
+  .tag { position:absolute; left:20px; top:16px; font-size:26px; font-weight:600; }
+  .tag small { display:block; font-size:19px; font-weight:400; color:var(--mute); margin-top:2px; }
+  .read { position:absolute; right:20px; top:14px; text-align:right; font-size:19px; color:var(--mute); }
+  .read .num { display:block; font-size:54px; font-weight:600; color:var(--ink); line-height:1; }
+  .read .num.hot { color:var(--coral); }
+  .cap { position:absolute; left:64px; right:64px; bottom:78px; font-size:40px; font-weight:600; letter-spacing:-.01em; }
+  .cap em { font-style:normal; color:var(--coral); }
+  .facts { position:absolute; left:64px; top:300px; width:760px; font-size:32px; line-height:1.3; }
+  .facts div { padding:22px 0; border-top:1px solid var(--line); color:var(--mute); }
+  .facts div b { color:var(--ink); font-weight:600; }
+  .bars { position:absolute; }
+  .row { position:relative; margin:22px 0 0; padding-bottom:22px; font-size:28px; }
+  .row > span { font-weight:600; }
+  .row u { position:absolute; right:0; top:0; text-decoration:none; color:var(--ink); }
+  .bar { position:absolute; left:0; right:0; bottom:0; height:12px; background:var(--card); border-radius:6px; }
+  .bar i { position:absolute; left:0; top:0; bottom:0; border-radius:6px; background:var(--teal); }
+  .bar.hot i { background:var(--coral); }
+  .big { position:absolute; left:64px; right:64px; top:250px; font-size:120px; font-weight:700; letter-spacing:-.03em; line-height:1.02; }
+  .big em { font-style:normal; color:var(--coral); }
+  .sub { position:absolute; left:64px; right:64px; top:650px; font-size:44px; color:var(--mute); line-height:1.3; }
+  .sub b { color:var(--ink); font-weight:600; }
+</style>
+</head>
+<body>
+<div id="top"><span><b>Poseidon's Kiss</b> &nbsp;·&nbsp; Part III: the third dimension</span><span>3D solver written by Fable 5.2</span></div>
+<div id="scenes"></div>
+<div id="foot"><span>Model estimates. No physical toilets were tested.</span><span id="credit"></span></div>
+<script src="data.js"></script>
+<script>
+// Everything on screen comes from data.js, which build_data.py writes from the CSV files.
+const FPS = 30, $ = (s, e = document) => e.querySelector(s);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = (t) => { t = clamp(t); return t * t * (3 - 2 * t); };
+const scenes = [];
+function scene(start, end, html, update) {
+  const el = document.createElement("div"); el.className = "scene"; el.innerHTML = html;
+  $("#scenes").appendChild(el); scenes.push({ start, end, el, update });
+}
+const cache = new Map();
+function setImg(img, src) {
+  if (img.dataset.src === src) return Promise.resolve();
+  img.dataset.src = src;
+  return new Promise((res) => { img.onload = res; img.onerror = res; img.src = src; });
+}
+function clipFrame(clip, k) {            // k = frame index inside the clip, held at both ends
+  k = Math.round(clamp(k, 0, clip.frames - 1));
+  return { src: `${clip.dir}/f_${String(k + 1).padStart(4, "0")}.jpg`, k };
+}
+function runningPeak(clip, k) { let m = 0; for (let i = 0; i <= Math.min(k, clip.h8.length - 1); i++) m = Math.max(m, clip.h8[i]); return m; }
+function panel(id, x, y, w, h, title, sub) {
+  return `<div class="panel" id="${id}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"><img><div class="tag">${title}<small>${sub || ""}</small></div><div class="read"><span class="num">0</span>mm above the water</div></div>`;
+}
+async function play(el, id, clip, k, line) {
+  const p = $("#" + id, el), f = clipFrame(clip, k), peak = runningPeak(clip, f.k);
+  const n = $(".num", p); n.textContent = Math.round(peak); n.classList.toggle("hot", peak + clip.water >= (line || 197));
+  await setImg($("img", p), f.src);
+}
+window.DATA && build();
+function build() {
+  const D = window.DATA; $("#credit").textContent = D.credit;
+  const PW = 560, PH = 690, PY = 232;
+  // 1. title
+  scene(0, 120, `<h1>Astra solved Poseidon's Kiss in 2D.<br>Fable 5.2 ran it in 3D.</h1>
+    <div class="facts"><div><b>${D.markers}</b> water markers per drop</div><div>A sphere with mass. <b>The water pushes back.</b></div><div>Checked against a 1952 dam-break experiment. <b>Mean error under ${D.damErr}%.</b></div></div>
+    ${panel("p1", 980, 232, 876, 760, "One drop, cut in half", "230 mm fall · 2.1 m/s")}`,
+    (el, f) => play(el, "p1", D.clips.hero, (f - 12) * 0.95));
+  // 2. three grids
+  scene(120, 372, `<h1>Same drop. Three grids.</h1><h2>The only change is the size of the cells.</h2>
+    ${panel("g1", 64, PY, PW, PH, "6 mm cells", "the grid Astra used")}${panel("g2", 680, PY, PW, PH, "4.5 mm cells", "")}${panel("g3", 1296, PY, PW, PH, "3.75 mm cells", "")}
+    <div class="cap" id="gcap"></div>`,
+    async (el, f) => {
+      const k = (f - 16) * 0.5;
+      await Promise.all([play(el, "g1", D.clips.coarse, k), play(el, "g2", D.clips.mid, k), play(el, "g3", D.clips.fine, k)]);
+      const c = $("#gcap", el); c.style.opacity = ease((f - 150) / 14); c.innerHTML = D.gridCaption;
+    });
+  // 3. the winning bowl
+  scene(372, 564, `<h1>Astra's winning bowl, in 3D.</h1><h2>${D.bowlSub}</h2>
+    ${panel("b1", 64, PY, PW, PH, "Wide basin", "the best standard bowl")}${panel("b2", 680, PY, PW, PH, "Custom #18", "Astra's design")}
+    <div class="bars" style="left:1296px;top:250px;width:560px">
+      <div style="font-size:26px;color:var(--mute);margin-bottom:8px">${D.bowlBarTitle}</div>
+      <div class="row"><span>Wide basin</span><u class="num" id="bwn"></u><div class="bar"><i id="bw"></i></div></div>
+      <div class="row"><span>Custom #18</span><u class="num" id="bcn"></u><div class="bar"><i id="bc"></i></div></div>
+      <div style="font-size:26px;color:var(--mute);margin-top:40px;line-height:1.35">${D.bowlNote}</div>
+    </div>
+    <div class="cap">${D.bowlCaption}</div>`,
+    async (el, f) => {
+      const k = (f - 14) * 0.55;
+      await Promise.all([play(el, "b1", D.clips.mid, k), play(el, "b2", D.clips.c18, k)]);
+      const t = ease((f - 40) / 50), m = Math.max(D.bowl.wide, D.bowl.c18, 1);
+      $("#bw", el).style.width = (100 * t * D.bowl.wide / m) + "%"; $("#bc", el).style.width = (100 * t * D.bowl.c18 / m) + "%";
+      $("#bwn", el).textContent = D.bowl.wide + " of " + D.bowl.n; $("#bcn", el).textContent = D.bowl.c18 + " of " + D.bowl.n;   // numbers never animate: every frame shows true values
+    });
+  // 4. depth
+  scene(564, 768, `<h1>${D.depthTitle}</h1><h2>${D.depthSub}</h2>
+    ${panel("d1", 64, PY, PW, PH, "100 mm of water", "a standard bowl")}${panel("d2", 680, PY, PW, PH, D.shallow + " mm of water", D.shallowSub)}
+    <div class="bars" style="left:1296px;top:250px;width:560px">
+      <div style="font-size:26px;color:var(--mute);margin-bottom:8px">${D.depthBarTitle}</div>
+      ${D.depth.map((d, i) => `<div class="row"><span>${d.mm} mm deep</span><u class="num" id="dn${i}"></u><div class="bar ${d.kiss ? "hot" : ""}"><i id="dd${i}"></i></div></div>`).join("")}
+      <div style="font-size:26px;color:var(--mute);margin-top:40px;line-height:1.35">${D.depthNote}</div>
+    </div>
+    <div class="cap">${D.depthCaption}</div>`,
+    async (el, f) => {
+      const k = (f - 14) * 0.55;
+      await Promise.all([play(el, "d1", D.clips.mid, k), play(el, "d2", D.clips.shallow, k)]);
+      const t = ease((f - 40) / 50), m = Math.max(...D.depth.map((d) => d.reach), 1);
+      D.depth.forEach((d, i) => { $("#dd" + i, el).style.width = (100 * t * d.reach / m) + "%"; $("#dn" + i, el).textContent = Math.round(d.reach) + " mm · " + d.kisses + " of " + d.n; });
+    });
+  // 5. the end card
+  scene(768, 900, `<div class="big">${D.endBig}</div><div class="sub">${D.endSub}</div>`, () => {});
+}
+window.renderFrame = async function (f) {
+  for (const s of scenes) {
+    const a = ease((f - s.start + 1) / 8) * (1 - ease((f - s.end + 9) / 8));
+    const on = f >= s.start - 1 && f < s.end;
+    s.el.style.opacity = on ? Math.max(a, f === 0 ? 1 : 0) : 0;
+    if (on) await s.update(s.el, f - s.start);
+  }
+};
+window.renderFrame(new URLSearchParams(location.search).get("f") | 0);
+</script>
+</body>
+</html>

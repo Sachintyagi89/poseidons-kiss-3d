@@ -1,0 +1,124 @@
+{
+ "bowls6": {
+  "pairs": 60,
+  "median_h8_wide": 39.0,
+  "median_h8_c18": 33.9,
+  "kisses_wide": 5,
+  "kisses_c18": 5,
+  "lower_in_c18": 34,
+  "lower_in_wide": 26,
+  "sign_p": 0.3663,
+  "mcnemar_p": 1.0,
+  "worst_wide": 120.6,
+  "worst_c18": 116.9
+ },
+ "bowls45": {
+  "pairs": 30,
+  "median_h8_wide": 112.4,
+  "median_h8_c18": 93.5,
+  "kisses_wide": 16,
+  "kisses_c18": 14,
+  "lower_in_c18": 18,
+  "lower_in_wide": 12,
+  "sign_p": 0.3616,
+  "mcnemar_p": 0.5,
+  "worst_wide": 210.2,
+  "worst_c18": 211.1
+ },
+ "grid": {
+  "6": {
+   "n": 12,
+   "median_h8": 32.2,
+   "max_h8": 115.5,
+   "median_reach": 132.2,
+   "max_reach": 215.5,
+   "kisses": 1
+  },
+  "4.5": {
+   "n": 12,
+   "median_h8": 113.8,
+   "max_h8": 188.6,
+   "median_reach": 213.8,
+   "max_reach": 288.6,
+   "kisses": 6
+  },
+  "3.75": {
+   "n": 12,
+   "median_h8": 186.2,
+   "max_h8": 298.6,
+   "median_reach": 286.2,
+   "max_reach": 398.6,
+   "kisses": 9
+  }
+ },
+ "depth": {
+  "4.5": {
+   "100": {
+    "n": 12,
+    "median_h8": 113.8,
+    "max_h8": 188.6,
+    "median_reach": 213.8,
+    "max_reach": 288.6,
+    "kisses": 6
+   },
+   "70": {
+    "n": 12,
+    "median_h8": 34.0,
+    "max_h8": 61.5,
+    "median_reach": 104.0,
+    "max_reach": 131.5,
+    "kisses": 0
+   },
+   "40": {
+    "n": 12,
+    "median_h8": 14.5,
+    "max_h8": 22.1,
+    "median_reach": 54.5,
+    "max_reach": 62.1,
+    "kisses": 0
+   },
+   "20": {
+    "n": 12,
+    "median_h8": 17.6,
+    "max_h8": 36.6,
+    "median_reach": 37.6,
+    "max_reach": 56.6,
+    "kisses": 0
+   }
+  },
+  "3.75": {
+   "100": {
+    "n": 12,
+    "median_h8": 186.2,
+    "max_h8": 298.6,
+    "median_reach": 286.2,
+    "max_reach": 398.6,
+    "kisses": 9
+   },
+   "70": {
+    "n": 12,
+    "median_h8": 42.4,
+    "max_h8": 85.7,
+    "median_reach": 112.4,
+    "max_reach": 155.7,
+    "kisses": 0
+   },
+   "40": {
+    "n": 12,
+    "median_h8": 17.6,
+    "max_h8": 28.3,
+    "median_reach": 57.6,
+    "max_reach": 68.3,
+    "kisses": 0
+   },
+   "20": {
+    "n": 12,
+    "median_h8": 21.5,
+    "max_h8": 44.5,
+    "median_reach": 41.5,
+    "max_reach": 64.5,
+    "kisses": 0
+   }
+  }
+ }
+}

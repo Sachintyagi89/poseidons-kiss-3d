@@ -1,0 +1,7 @@
+# One drop on four grids: Wide basin, centred, radius 24 mm, density 1.06, 100 mm of water, T = 0.7 s, seed 1.
+# Command: POS_DRIFT=0.15 POS_DRIFT_T=1.5 POS_TOP=640 ./solve3d 128 161 186 194 199 204 206 128 161 186 194 199 204 206 0 0 24 1.06 <h> 0.7 1
+h_mm,peak_mm,h8_mm,vol97_ml,escaped_ml,cells
+6,22.564,17.749,0.000,0.000,39763
+4.5,147.609,131.670,1.196,0.000,95457
+3.75,364.098,287.108,1.701,0.020,161185
+3,540.939,324.154,1.424,0.007,317505
